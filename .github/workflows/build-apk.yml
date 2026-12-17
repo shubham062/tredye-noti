@@ -25,6 +25,7 @@ jobs:
 
       - name: Initialize Capacitor Android wrapper
         run: |
+          cp src/server/public/orderblock.html src/server/public/index.html
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "TredyeOrderBlock" "com.tredye.orderblock" --web-dir=src/server/public
