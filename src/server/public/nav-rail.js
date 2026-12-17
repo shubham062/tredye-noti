@@ -66,6 +66,8 @@
 
     const path = (location.pathname.replace(/\/+$/, '') || '/').toLowerCase();
     const isOrderBlock = path === '/' || path === '/app' || path === '/app/orderblock';
+    const isPaper = path === '/paper' || path === '/app/paper';
+    const isOi = path === '/oi' || path === '/app/oi';
     const isSettings = path === '/settings' || path === '/app/settings';
 
     const curTheme =
@@ -90,6 +92,14 @@
         '<a href="/app/orderblock" class="rail-item' + (isOrderBlock ? ' active' : '') + '" title="Order Block Terminal (/app/orderblock)" data-tip="Order Block"' + (isOrderBlock ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">⟁</span>' +
           '<span class="rail-lbl">Order Block</span>' +
+        '</a>' +
+        '<a href="/app/paper" class="rail-item' + (isPaper ? ' active' : '') + '" title="Options Paper Trading (/app/paper)" data-tip="Paper Trade"' + (isPaper ? ' aria-current="page"' : '') + '>' +
+          '<span class="rail-ic">₹</span>' +
+          '<span class="rail-lbl">Paper Trade</span>' +
+        '</a>' +
+        '<a href="/app/oi" class="rail-item' + (isOi ? ' active' : '') + '" title="Live NSE OI Analysis (/app/oi)" data-tip="OI Analysis"' + (isOi ? ' aria-current="page"' : '') + '>' +
+          '<span class="rail-ic">📊</span>' +
+          '<span class="rail-lbl">OI Analysis</span>' +
         '</a>' +
       '</div>' +
       '<div class="rail-bottom">' +

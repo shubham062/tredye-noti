@@ -31,6 +31,24 @@ export default function NavRail({ active = 'orderblock' }) {
           <span className="rail-ic">⟁</span>
           <span className="rail-lbl">Order Block</span>
         </a>
+        <a
+          href="/app/paper"
+          className={`rail-item${active === 'paper' ? ' active' : ''}`}
+          title="Options Paper Trading (/app/paper)"
+          data-tip="Paper Trade"
+        >
+          <span className="rail-ic">₹</span>
+          <span className="rail-lbl">Paper Trade</span>
+        </a>
+        <a
+          href="/app/oi"
+          className={`rail-item${active === 'oi' ? ' active' : ''}`}
+          title="Live NSE OI Analysis (/app/oi)"
+          data-tip="OI Analysis"
+        >
+          <span className="rail-ic">📊</span>
+          <span className="rail-lbl">OI Analysis</span>
+        </a>
       </div>
       <div className="rail-bottom">
         <div className="rail-live" title="Live 218 NSE F&O Feed" data-tip="Live 218 F&O">

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Options Paper Trading — Tredye Terminal</title>
+  <link rel="stylesheet" href="/vendor/fonts.css" />
+  <link rel="stylesheet" href="/theme-ob.css" />
+  <style>
+    body { margin: 0; font-family: 'Inter Tight', system-ui, sans-serif; background: var(--bg-0, #0b0e14); color: var(--fg-0, #e6edf3); }
+    .pt-shell { display: flex; min-height: 100vh; }
+    .pt-main { flex: 1; padding: 20px; max-width: 1100px; margin: 0 auto; }
+    .pt-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .pt-title { font-size: 20px; font-weight: 700; margin: 0; }
+    .pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .pt-card { background: var(--bg-1, #121722); border: 1px solid var(--border, #232b3a); border-radius: 10px; padding: 14px; }
+    .pt-stat-lbl { font-size: 12px; opacity: 0.7; margin-bottom: 4px; }
+    .pt-stat-val { font-size: 20px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .pos { color: #22c55e; }
+    .neg { color: #ef4444; }
+    .pt-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+    .pt-field label { display: block; font-size: 11px; opacity: 0.75; margin-bottom: 4px; }
+    .pt-field input, .pt-field select { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border, #2a3447); background: var(--bg-0, #0b0e14); color: inherit; font-size: 13px; }
+    .pt-seg { display: flex; border: 1px solid var(--border, #2a3447); border-radius: 7px; overflow: hidden; }
+    .pt-seg button { flex: 1; padding: 8px; border: 0; background: transparent; color: inherit; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .pt-seg button.active-ce { background: #16a34a; color: #fff; }
+    .pt-seg button.active-pe { background: #dc2626; color: #fff; }
+    .pt-seg button.active-buy { background: #2563eb; color: #fff; }
+    .pt-seg button.active-sell { background: #ea580c; color: #fff; }
+    .pt-btn { padding: 9px 14px; border-radius: 7px; border: 0; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .pt-btn-primary { background: #2563eb; color: #fff; }
+    .pt-btn-danger { background: #dc2626; color: #fff; padding: 5px 10px; font-size: 12px; }
+    .pt-btn-ghost { background: transparent; border: 1px solid var(--border, #2a3447); color: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border, #232b3a); }
+    th { font-size: 11px; text-transform: uppercase; opacity: 0.7; }
+    .pt-msg { margin-top: 10px; font-size: 13px; min-height: 18px; }
+    .pt-section-title { font-size: 14px; font-weight: 600; margin: 0 0 10px 0; }
+    .pt-exit-inp { width: 78px; padding: 4px 6px; border-radius: 5px; border: 1px solid var(--border, #2a3447); background: var(--bg-0, #0b0e14); color: inherit; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="pt-shell">
+    <div id="navRailMount"></div>
+    <main class="pt-main">
+      <div class="pt-header">
+        <h1 class="pt-title">Options Paper Trading</h1>
+        <button id="resetBtn" class="pt-btn pt-btn-ghost" type="button">Reset ₹1,00,000</button>
+      </div>
+
+      <div class="pt-stats">
+        <div class="pt-card">
+          <div class="pt-stat-lbl">Virtual Balance</div>
+          <div class="pt-stat-val" id="statBalance">₹1,00,000</div>
+        </div>
+        <div class="pt-card">
+          <div class="pt-stat-lbl">Realized P&amp;L</div>
+          <div class="pt-stat-val" id="statPnl">₹0.00</div>
+        </div>
+        <div class="pt-card">
+          <div class="pt-stat-lbl">Open Positions</div>
+          <div class="pt-stat-val" id="statOpen">0</div>
+        </div>
+        <div class="pt-card">
+          <div class="pt-stat-lbl">Closed Trades</div>
+          <div class="pt-stat-val" id="statClosed">0</div>
+        </div>
+      </div>
+
+      <div class="pt-card" style="margin-bottom: 18px;">
+        <h2 class="pt-section-title">Place Option Order</h2>
+        <form id="orderForm" class="pt-form">
+          <div class="pt-field">
+            <label>Index / Symbol</label>
+            <input id="fSymbol" value="NIFTY" list="symList" required />
+            <datalist id="symList">
+              <option value="NIFTY"></option>
+              <option value="BANKNIFTY"></option>
+              <option value="FINNIFTY"></option>
+              <option value="MIDCPNIFTY"></option>
+            </datalist>
+          </div>
+          <div class="pt-field">
+            <label>Strike</label>
+            <input id="fStrike" type="number" value="24000" step="50" required />
+          </div>
+          <div class="pt-field">
+            <label>Option Type</label>
+            <div class="pt-seg">
+              <button type="button" id="btnCE" class="active-ce">CE</button>
+              <button type="button" id="btnPE">PE</button>
+            </div>
+          </div>
+          <div class="pt-field">
+            <label>Side</label>
+            <div class="pt-seg">
+              <button type="button" id="btnBUY" class="active-buy">BUY</button>
+              <button type="button" id="btnSELL">SELL</button>
+            </div>
+          </div>
+          <div class="pt-field">
+            <label>Qty (Units)</label>
+            <input id="fQty" type="number" value="75" min="1" required />
+          </div>
+          <div class="pt-field">
+            <label>Price (₹)</label>
+            <input id="fPrice" type="number" value="120" step="0.05" min="0.05" required />
+          </div>
+          <div class="pt-field">
+            <label>Stop-Loss (opt)</label>
+            <input id="fSl" type="number" step="0.05" placeholder="e.g. 95" />
+          </div>
+          <div class="pt-field">
+            <label>Target (opt)</label>
+            <input id="fTarget" type="number" step="0.05" placeholder="e.g. 170" />
+          </div>
+          <div class="pt-field">
+            <button type="submit" class="pt-btn pt-btn-primary" style="width:100%;">Place Order</button>
+          </div>
+        </form>
+        <div id="orderMsg" class="pt-msg"></div>
+      </div>
+
+      <div class="pt-card" style="margin-bottom: 18px; overflow-x: auto;">
+        <h2 class="pt-section-title">Open Positions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th>Side</th>
+              <th>Qty</th>
+              <th>Entry</th>
+              <th>SL / Target</th>
+              <th>Exit Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="openBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pt-card" style="overflow-x: auto;">
+        <h2 class="pt-section-title">Trade History</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th>Side</th>
+              <th>Qty</th>
+              <th>Entry</th>
+              <th>Exit</th>
+              <th>P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="/nav-rail.js"></script>
+  <script>
+    let optionType = 'CE';
+    let side = 'BUY';
+
+    const btnCE = document.getElementById('btnCE');
+    const btnPE = document.getElementById('btnPE');
+    const btnBUY = document.getElementById('btnBUY');
+    const btnSELL = document.getElementById('btnSELL');
+
+    btnCE.onclick = () => { optionType = 'CE'; btnCE.className = 'active-ce'; btnPE.className = ''; };
+    btnPE.onclick = () => { optionType = 'PE'; btnPE.className = 'active-pe'; btnCE.className = ''; };
+    btnBUY.onclick = () => { side = 'BUY'; btnBUY.className = 'active-buy'; btnSELL.className = ''; };
+    btnSELL.onclick = () => { side = 'SELL'; btnSELL.className = 'active-sell'; btnBUY.className = ''; };
+
+    function fmt(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/paper/state');
+      const s = await res.json();
+      document.getElementById('statBalance').textContent = fmt(s.balance);
+      const pnlEl = document.getElementById('statPnl');
+      pnlEl.textContent = fmt(s.realizedPnl);
+      pnlEl.className = 'pt-stat-val ' + (s.realizedPnl >= 0 ? 'pos' : 'neg');
+      document.getElementById('statOpen').textContent = s.positions.length;
+      document.getElementById('statClosed').textContent = s.history.length;
+
+      const openBody = document.getElementById('openBody');
+      openBody.innerHTML = s.positions.length === 0
+        ? '<tr><td colspan="7" style="opacity:0.6;">No open positions</td></tr>'
+        : s.positions.map(p => `
+          <tr>
+            <td><strong>${p.symbol} ${p.strike} ${p.optionType}</strong></td>
+            <td>${p.side}</td>
+            <td>${p.qty}</td>
+            <td>${fmt(p.entryPrice)}</td>
+            <td>${p.sl ? p.sl : '-'} / ${p.target ? p.target : '-'}</td>
+            <td><input class="pt-exit-inp" id="exit-${p.id}" type="number" step="0.05" value="${p.entryPrice}" /></td>
+            <td><button class="pt-btn pt-btn-danger" onclick="closePos('${p.id}')">Exit</button></td>
+          </tr>
+        `).join('');
+
+      const historyBody = document.getElementById('historyBody');
+      historyBody.innerHTML = s.history.length === 0
+        ? '<tr><td colspan="6" style="opacity:0.6;">No closed trades yet</td></tr>'
+        : s.history.map(h => `
+          <tr>
+            <td><strong>${h.symbol} ${h.strike} ${h.optionType}</strong></td>
+            <td>${h.side}</td>
+            <td>${h.qty}</td>
+            <td>${fmt(h.entryPrice)}</td>
+            <td>${fmt(h.exitPrice)}</td>
+            <td class="${h.pnl >= 0 ? 'pos' : 'neg'}"><strong>${fmt(h.pnl)}</strong></td>
+          </tr>
+        `).join('');
+    }
+
+    document.getElementById('orderForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('orderMsg');
+      msg.textContent = '';
+      const payload = {
+        symbol: document.getElementById('fSymbol').value.trim(),
+        strike: document.getElementById('fStrike').value,
+        optionType,
+        side,
+        qty: document.getElementById('fQty').value,
+        price: document.getElementById('fPrice').value,
+        sl: document.getElementById('fSl').value || null,
+        target: document.getElementById('fTarget').value || null,
+      };
+      const res = await fetch('/api/paper/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        msg.className = 'pt-msg neg';
+        msg.textContent = data.error || 'Order failed';
+      } else {
+        msg.className = 'pt-msg pos';
+        msg.textContent = `Order placed: ${payload.side} ${payload.symbol} ${payload.strike} ${payload.optionType}`;
+        loadState();
+      }
+    };
+
+    window.closePos = async (id) => {
+      const exitPrice = document.getElementById('exit-' + id).value;
+      const res = await fetch('/api/paper/close', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, exitPrice }),
+      });
+      const data = await res.json();
+      if (data.ok) loadState();
+    };
+
+    document.getElementById('resetBtn').onclick = async () => {
+      await fetch('/api/paper/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initialBalance: 100000 }),
+      });
+      loadState();
+    };
+
+    loadState();
+  </script>
+</body>
+</html>
